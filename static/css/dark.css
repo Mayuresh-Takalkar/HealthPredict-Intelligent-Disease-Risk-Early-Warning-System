@@ -1,0 +1,66 @@
+/* Dark Mode Styles */
+body.dark-mode {
+    --bg-primary: #1f2937;
+    --bg-secondary: #111827;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --border: #374151;
+    --shadow: rgba(0, 0, 0, 0.3);
+}
+
+body.dark-mode .moon-icon {
+    display: none;
+}
+
+body.dark-mode .sun-icon {
+    display: block;
+}
+
+body.dark-mode .auth-icon {
+    background: #1e3a8a;
+}
+
+body.dark-mode .auth-icon.success {
+    background: #065f46;
+}
+
+body.dark-mode .result-icon.success {
+    background: #065f46;
+}
+
+body.dark-mode .result-icon.danger {
+    background: #7f1d1d;
+}
+
+body.dark-mode .stat-icon.primary {
+    background: #1e3a8a;
+}
+
+body.dark-mode .stat-icon.success {
+    background: #065f46;
+}
+
+body.dark-mode .stat-icon.danger {
+    background: #7f1d1d;
+}
+
+body.dark-mode .badge-success {
+    background: #065f46;
+    color: #d1fae5;
+}
+
+body.dark-mode .badge-danger {
+    background: #7f1d1d;
+    color: #fee2e2;
+}
+
+body.dark-mode .alert-error {
+    background: #7f1d1d;
+    color: #fecaca;
+    border-color: #991b1b;
+}
+
+body.dark-mode .demo-credentials {
+    background: #374151;
+    color: #d1d5db;
+}

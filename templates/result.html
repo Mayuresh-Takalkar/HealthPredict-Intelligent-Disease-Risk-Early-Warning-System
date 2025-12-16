@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Result - HealthPredict AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dark.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+                <h1>HealthPredict AI</h1>
+            </div>
+            <div class="header-actions">
+                <button class="theme-toggle" onclick="toggleTheme()">
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+                <span class="username">{{ session.username }}</span>
+                <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm">Logout</a>
+            </div>
+        </div>
+
+        <nav class="nav">
+            <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+            <a href="{{ url_for('analytics') }}" class="nav-link">Analytics</a>
+        </nav>
+
+        <div class="main-content">
+            <div class="result-card">
+                <div class="result-icon {{ result.color }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        {% if result.has_disease %}
+                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                        <polyline points="17 6 23 6 23 12"></polyline>
+                        {% else %}
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                        {% endif %}
+                    </svg>
+                </div>
+
+                <h2>Prediction Result</h2>
+                <div class="result-status {{ result.color }}">
+                    {{ result.prediction }}
+                </div>
+
+                <div class="confidence-box">
+                    <div class="confidence-label">
+                        <span>Confidence Score</span>
+                        <span class="confidence-value">{{ result.confidence }}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill {{ result.color }}" style="width: {{ result.confidence }}%"></div>
+                    </div>
+                </div>
+
+                <div class="parameters-summary">
+                    <h3>Input Parameters</h3>
+                    <div class="param-grid">
+                        <div class="param-item">
+                            <span class="param-label">Age</span>
+                            <span class="param-value">{{ result.parameters.age }} years</span>
+                        </div>
+                        <div class="param-item">
+                            <span class="param-label">BMI</span>
+                            <span class="param-value">{{ result.parameters.bmi }}</span>
+                        </div>
+                        <div class="param-item">
+                            <span class="param-label">Blood Pressure</span>
+                            <span class="param-value">{{ result.parameters.blood_pressure }} mmHg</span>
+                        </div>
+                        <div class="param-item">
+                            <span class="param-label">Sugar Level</span>
+                            <span class="param-value">{{ result.parameters.sugar_level }} mg/dL</span>
+                        </div>
+                        <div class="param-item">
+                            <span class="param-label">Cholesterol</span>
+                            <span class="param-value">{{ result.parameters.cholesterol }} mg/dL</span>
+                        </div>
+                        <div class="param-item">
+                            <span class="param-label">Risk Score</span>
+                            <span class="param-value">{{ result.risk_score }}/100</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recommendations">
+                    <h3>Personalized Recommendations & Required Checkups</h3>
+                    <ul>
+                        {% for rec in result.recommendations %}
+                        {% if rec.startswith('---') %}
+                        <li class="recommendation-header"><strong>{{ rec.replace('---', '').strip() }}</strong></li>
+                        {% else %}
+                        <li>{{ rec }}</li>
+                        {% endif %}
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="result-actions">
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="1 4 1 10 7 10"></polyline>
+                            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                        </svg>
+                        New Prediction
+                    </a>
+                    <a href="{{ url_for('analytics') }}" class="btn btn-secondary">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="20" x2="18" y2="10"></line>
+                            <line x1="12" y1="20" x2="12" y2="4"></line>
+                            <line x1="6" y1="20" x2="6" y2="14"></line>
+                        </svg>
+                        View Analytics
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>&copy; 2024 HealthPredict AI | Advanced Disease Prediction System</p>
+            <p class="disclaimer">Disclaimer: This is for educational purposes only. Consult healthcare professionals for medical advice.</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
+    <script>
+        // Show success popup
+        showPopup('Prediction completed successfully!', 'success');
+    </script>
+</body>
+</html>

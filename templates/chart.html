@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - HealthPredict AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dark.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+                <h1>HealthPredict AI</h1>
+            </div>
+            <div class="header-actions">
+                <button class="theme-toggle" onclick="toggleTheme()">
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+                <span class="username">{{ session.username }}</span>
+                <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm">Logout</a>
+            </div>
+        </div>
+
+        <nav class="nav">
+            <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+            <a href="{{ url_for('analytics') }}" class="nav-link active">Analytics</a>
+        </nav>
+
+        <div class="main-content">
+            <div class="analytics-header">
+                <h2>Analytics Dashboard</h2>
+                <p class="subtitle">Patient data visualization and insights</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon primary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-label">Total Patients</div>
+                        <div class="stat-value">{{ data.total_patients }}</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon danger">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-label">At Risk</div>
+                        <div class="stat-value">{{ data.diseased_count }}</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon success">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-label">Healthy</div>
+                        <div class="stat-value">{{ data.healthy_count }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3>Disease Distribution</h3>
+                    <canvas id="diseaseChart"></canvas>
+                </div>
+
+                <div class="chart-card">
+                    <h3>Age Group Distribution</h3>
+                    <canvas id="ageChart"></canvas>
+                </div>
+
+                <div class="chart-card chart-wide">
+                    <h3>Average Parameters by Health Status</h3>
+                    <canvas id="paramsChart"></canvas>
+                </div>
+            </div>
+
+            {% if data.recent_predictions %}
+            <div class="chart-card">
+                <h3>Recent Predictions</h3>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Age</th>
+                                <th>BMI</th>
+                                <th>BP</th>
+                                <th>Sugar</th>
+                                <th>Cholesterol</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pred in data.recent_predictions %}
+                            <tr>
+                                <td>{{ pred[0] }}</td>
+                                <td>{{ "%.1f"|format(pred[1]) }}</td>
+                                <td>{{ pred[2] }}</td>
+                                <td>{{ pred[3] }}</td>
+                                <td>{{ pred[4] }}</td>
+                                <td>
+                                    <span class="badge {% if pred[5] %}badge-danger{% else %}badge-success{% endif %}">
+                                        {% if pred[5] %}High Risk{% else %}Low Risk{% endif %}
+                                    </span>
+                                </td>
+                                <td>{{ pred[6] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <footer class="footer">
+            <p>&copy; 2024 HealthPredict AI | Advanced Disease Prediction System</p>
+            <p class="disclaimer">Disclaimer: This is for educational purposes only. Consult healthcare professionals for medical advice.</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
+    <script>
+        const isDark = document.body.classList.contains('dark-mode');
+        const textColor = isDark ? '#e5e7eb' : '#374151';
+        const gridColor = isDark ? '#374151' : '#e5e7eb';
+
+        // Disease Distribution Pie Chart
+        const diseaseCtx = document.getElementById('diseaseChart').getContext('2d');
+        new Chart(diseaseCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Healthy', 'At Risk'],
+                datasets: [{
+                    data: [{{ data.healthy_count }}, {{ data.diseased_count }}],
+                    backgroundColor: ['#10b981', '#ef4444'],
+                    borderWidth: 2,
+                    borderColor: isDark ? '#1f2937' : '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: textColor, padding: 15, font: { size: 12 } }
+                    }
+                }
+            }
+        });
+
+        // Age Distribution Bar Chart
+        const ageCtx = document.getElementById('ageChart').getContext('2d');
+        const ageLabels = [{% for item in data.age_distribution %}'{{ item[0] }}',{% endfor %}];
+        const ageData = [{% for item in data.age_distribution %}{{ item[1] }},{% endfor %}];
+        
+        new Chart(ageCtx, {
+            type: 'bar',
+            data: {
+                labels: ageLabels,
+                datasets: [{
+                    label: 'Patient Count',
+                    data: ageData,
+                    backgroundColor: '#8b5cf6',
+                    borderWidth: 0,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: textColor, stepSize: 1 },
+                        grid: { color: gridColor }
+                    },
+                    x: {
+                        ticks: { color: textColor },
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        // Average Parameters Chart
+        const paramsCtx = document.getElementById('paramsChart').getContext('2d');
+        {% if data.avg_params %}
+        const healthyParams = {{ data.avg_params[0][1:] if data.avg_params|length > 0 and data.avg_params[0][0] == 0 else [0,0,0,0,0] }};
+        const diseasedParams = {{ data.avg_params[1][1:] if data.avg_params|length > 1 and data.avg_params[1][0] == 1 else (data.avg_params[0][1:] if data.avg_params|length > 0 else [0,0,0,0,0]) }};
+        {% else %}
+        const healthyParams = [0, 0, 0, 0, 0];
+        const diseasedParams = [0, 0, 0, 0, 0];
+        {% endif %}
+
+        new Chart(paramsCtx, {
+            type: 'radar',
+            data: {
+                labels: ['Age', 'BMI', 'BP', 'Sugar', 'Cholesterol'],
+                datasets: [
+                    {
+                        label: 'Healthy',
+                        data: [
+                            healthyParams[0],
+                            healthyParams[1] * 2,
+                            healthyParams[2] / 2,
+                            healthyParams[3] / 2,
+                            healthyParams[4] / 3
+                        ],
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                        borderColor: '#10b981',
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'At Risk',
+                        data: [
+                            diseasedParams[0],
+                            diseasedParams[1] * 2,
+                            diseasedParams[2] / 2,
+                            diseasedParams[3] / 2,
+                            diseasedParams[4] / 3
+                        ],
+                        backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                        borderColor: '#ef4444',
+                        borderWidth: 2
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    r: {
+                        ticks: { color: textColor, backdropColor: 'transparent' },
+                        grid: { color: gridColor },
+                        pointLabels: { color: textColor, font: { size: 12 } }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: textColor, padding: 15, font: { size: 12 } }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
